@@ -360,6 +360,99 @@
     color: #ff4757;
   }
 
+  /* Настройки симуляции: две компактные крутилки под CASH */
+  .tuning-box {
+    width: 112px;
+    padding: 9px 8px;
+    border-radius: 14px;
+    background: rgba(10, 16, 34, 0.84);
+    border: 1px solid rgba(0, 243, 255, 0.32);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.12);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tuning-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .tuning-label {
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    color: #9bb4d8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-align: center;
+  }
+
+  .dial-wrap {
+    --dial-angle: -135deg;
+    position: relative;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: conic-gradient(from 225deg, #00f3ff 0deg, #b829ff 220deg, rgba(60,75,105,.45) 220deg 270deg, transparent 270deg);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.18);
+  }
+
+  .dial-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #1b2944, #070c19 72%);
+    border: 1px solid rgba(0, 243, 255, 0.3);
+  }
+
+  .dial-pointer {
+    position: absolute;
+    z-index: 1;
+    width: 3px;
+    height: 19px;
+    top: 8px;
+    left: calc(50% - 1.5px);
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 0 7px #00f3ff;
+    transform-origin: 50% 21px;
+    transform: rotate(var(--dial-angle));
+    pointer-events: none;
+  }
+
+  .dial-input {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .tuning-value {
+    color: #00f3ff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    text-shadow: 0 0 8px rgba(0, 243, 255, .5);
+  }
+
+  .tuning-hint {
+    color: #7186a8;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 9px;
+    text-align: center;
+    line-height: 1.1;
+  }
+
   .desc-link {
     font-family: 'Rajdhani', 'Segoe UI', sans-serif;
     font-size: 14px;
@@ -482,6 +575,22 @@
       padding: 6px 10px;
       min-width: 88px;
     }
+    .tuning-box {
+      width: 88px;
+      padding: 6px 5px;
+      gap: 6px;
+    }
+    .dial-wrap {
+      width: 48px;
+      height: 48px;
+    }
+    .dial-pointer {
+      height: 15px;
+      transform-origin: 50% 18px;
+    }
+    .tuning-label { font-size: 9px; }
+    .tuning-value { font-size: 11px; }
+    .tuning-hint { font-size: 8px; }
   }
 
   .mini-svg {
@@ -501,6 +610,28 @@
     <div class="cash-value" id="cash-val">1000</div>
     <div class="cash-delta" id="cash-delta"></div>
   </div>
+
+  <div class="tuning-box" aria-label="Настройки симуляции">
+    <div class="tuning-control">
+      <div class="tuning-label">КОЛИЧЕСТВО</div>
+      <div class="dial-wrap" id="count-dial" style="--dial-angle: -135deg;">
+        <span class="dial-pointer"></span>
+        <input class="dial-input" id="count-control" type="range" min="1" max="100" step="1" value="5" aria-label="Количество юнитов каждого типа">
+      </div>
+      <div class="tuning-value" id="count-value">5</div>
+      <div class="tuning-hint">юнитов каждого типа</div>
+    </div>
+    <div class="tuning-control">
+      <div class="tuning-label">СКОРОСТЬ</div>
+      <div class="dial-wrap" id="speed-dial" style="--dial-angle: -135deg;">
+        <span class="dial-pointer"></span>
+        <input class="dial-input" id="speed-control" type="range" min="0.5" max="20" step="0.1" value="5.6" aria-label="Базовая скорость движения">
+      </div>
+      <div class="tuning-value" id="speed-value">5.6</div>
+      <div class="tuning-hint">BASE SPEED</div>
+    </div>
+  </div>
+
   <a href="#description" class="desc-link" id="open-desc">Описание</a>
 </div>
 
@@ -528,7 +659,8 @@
     <div class="modal-section" style="margin-bottom: 0;">
       <h3>Параметры</h3>
       <ul>
-        <li>Начальное количество юнитов: <strong>по 33 каждой стихии</strong> (всего 99 на арене).</li>
+        <li>Начальное количество юнитов: <strong id="description-count">по 20 каждой стихии</strong> (всего 60 на арене). Значение от 1 до 150 меняется крутилкой «Количество» и применяется при следующем запуске раунда.</li>
+        <li>Базовая скорость движения: <strong id="description-speed">2.6</strong>. Меняется крутилкой «Скорость» в диапазоне от 0.5 до 20 и применяется сразу.</li>
         <li>Стартовый баланс CASH: <strong>1000</strong>.</li>
         <li>Выигрыш по ставке: <strong>+100 CASH</strong>.</li>
         <li>Проигрыш по ставке: <strong>-50 CASH</strong>.</li>
@@ -622,8 +754,8 @@
 <script>
 (() => {
   // --- НАСТРОЙКИ ---
-  const COUNT_PER_TYPE = 33;
-  const BASE_SPEED = 2.6;
+  let COUNT_PER_TYPE = 5;
+  let BASE_SPEED = 5.6;
   const TYPES = ['FIRE', 'LEAF', 'WATER'];
   const BEATS = {
     FIRE: 'LEAF',
@@ -635,6 +767,51 @@
     LEAF: { main: '#2ed573', light: '#7bed9f', core: '#1e8449', glow: 'rgba(46, 213, 115, 0.7)' },
     WATER: { main: '#1e90ff', light: '#70a1ff', core: '#dff9fb', glow: 'rgba(30, 144, 255, 0.7)' }
   };
+
+  // --- КРУТИЛКИ НАСТРОЕК СИМУЛЯЦИИ ---
+  const countControl = document.getElementById('count-control');
+  const speedControl = document.getElementById('speed-control');
+
+  function updateDialVisual(dialId, input) {
+    const dial = document.getElementById(dialId);
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const value = Number(input.value);
+    const ratio = (value - min) / (max - min);
+    const angle = -135 + ratio * 270;
+    dial.style.setProperty('--dial-angle', `${angle}deg`);
+    dial.style.background = `conic-gradient(from 225deg, #00f3ff 0deg, #b829ff ${ratio * 270}deg, rgba(60,75,105,.45) ${ratio * 270}deg 270deg, transparent 270deg)`;
+  }
+
+  function updateParameterDescription() {
+    const countDescription = document.getElementById('description-count');
+    const speedDescription = document.getElementById('description-speed');
+    if (countDescription) {
+      countDescription.textContent = `по ${COUNT_PER_TYPE} каждой стихии`;
+      const total = COUNT_PER_TYPE * TYPES.length;
+      countDescription.parentElement.innerHTML =
+        `Начальное количество юнитов: <strong id="description-count">по ${COUNT_PER_TYPE} каждой стихии</strong> (всего ${total} на арене). Значение от 1 до 150 меняется крутилкой «Количество» и применяется при следующем запуске раунда.`;
+    }
+    if (speedDescription) speedDescription.textContent = BASE_SPEED.toFixed(1);
+  }
+
+  countControl.addEventListener('input', () => {
+    COUNT_PER_TYPE = Number(countControl.value);
+    document.getElementById('count-value').textContent = COUNT_PER_TYPE;
+    updateDialVisual('count-dial', countControl);
+    updateParameterDescription();
+  });
+
+  speedControl.addEventListener('input', () => {
+    BASE_SPEED = Number(speedControl.value);
+    document.getElementById('speed-value').textContent = BASE_SPEED.toFixed(1);
+    updateDialVisual('speed-dial', speedControl);
+    updateParameterDescription();
+  });
+
+  updateDialVisual('count-dial', countControl);
+  updateDialVisual('speed-dial', speedControl);
+  updateParameterDescription();
 
   // --- CASH И МОДАЛЬНОЕ ОКНО ОПИСАНИЯ ---
   let cash = 1000;
