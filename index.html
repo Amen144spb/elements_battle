@@ -304,6 +304,186 @@
     box-shadow: 0 0 12px rgba(0, 243, 255, 0.6);
   }
 
+  /* Счетчик CASH и ссылка Описание сбоку */
+  #side-panel {
+    position: fixed;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .cash-box {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(10, 16, 34, 0.78);
+    border: 1px solid rgba(255, 211, 42, 0.45);
+    box-shadow: 0 0 16px rgba(255, 211, 42, 0.16);
+    backdrop-filter: blur(6px);
+    min-width: 112px;
+  }
+
+  .cash-label {
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #9bb4d8;
+  }
+
+  .cash-value {
+    font-size: clamp(17px, 2.3vh, 22px);
+    font-weight: 900;
+    color: var(--gold-color);
+    text-shadow: 0 0 10px rgba(255, 211, 42, 0.6);
+    margin-top: 2px;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .cash-delta {
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 16px;
+    margin-top: 2px;
+  }
+
+  .cash-delta.win {
+    color: #2ed573;
+  }
+
+  .cash-delta.loss {
+    color: #ff4757;
+  }
+
+  .desc-link {
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #00f3ff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+    padding: 4px 6px;
+    transition: text-shadow 0.2s, color 0.2s;
+  }
+
+  .desc-link:hover {
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.85);
+  }
+
+  /* Модальное окно описания */
+  #info-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(3, 5, 12, 0.78);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  #info-modal.open {
+    display: flex;
+  }
+
+  .modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 86vh;
+    overflow-y: auto;
+    padding: 22px 24px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, rgba(14, 21, 42, 0.97), rgba(7, 11, 24, 0.98));
+    border: 1px solid rgba(0, 243, 255, 0.45);
+    box-shadow: 0 0 32px rgba(0, 243, 255, 0.25);
+    color: #e6f1ff;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: transparent;
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    color: #00f3ff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-close:hover {
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #00f3ff;
+    margin-bottom: 14px;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+  }
+
+  .modal-section {
+    margin-bottom: 14px;
+  }
+
+  .modal-section h3 {
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold-color);
+    margin-bottom: 6px;
+  }
+
+  .modal-section p,
+  .modal-section li {
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #c5d6f0;
+  }
+
+  .modal-section ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  @media (max-width: 780px) {
+    #side-panel {
+      top: auto;
+      bottom: 84px;
+      left: 10px;
+      transform: none;
+    }
+    .cash-box {
+      padding: 6px 10px;
+      min-width: 88px;
+    }
+  }
+
   .mini-svg {
     width: 18px;
     height: 18px;
@@ -314,6 +494,49 @@
 <body>
 
 <canvas id="bg-canvas"></canvas>
+
+<div id="side-panel">
+  <div class="cash-box">
+    <div class="cash-label">CASH</div>
+    <div class="cash-value" id="cash-val">1000</div>
+    <div class="cash-delta" id="cash-delta"></div>
+  </div>
+  <a href="#description" class="desc-link" id="open-desc">Описание</a>
+</div>
+
+<div id="info-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-card">
+    <button class="modal-close" id="close-desc" title="Закрыть">✕</button>
+    <div class="modal-title" id="modal-title">ALIEN ELEMENTS ARENA</div>
+
+    <div class="modal-section">
+      <h3>Описание игры</h3>
+      <p>Космическая арена выживания трёх стихий (Огонь, Лист, Вода). Перед запуском раунда игрок делает ставку на одну из стихий и наблюдает за симуляцией столкновений в реальном времени до полного доминирования одного элемента.</p>
+    </div>
+
+    <div class="modal-section">
+      <h3>Правила</h3>
+      <ul>
+        <li><strong>FIRE (Огонь)</strong> побеждает и поглощает <strong>LEAF (Лист)</strong>.</li>
+        <li><strong>LEAF (Лист)</strong> побеждает и поглощает <strong>WATER (Вода)</strong>.</li>
+        <li><strong>WATER (Вода)</strong> побеждает и поглощает <strong>FIRE (Огонь)</strong>.</li>
+        <li>При столкновении двух разных элементов проигравший меняет свою стихию на стихию победителя.</li>
+        <li>Раунд завершается, когда на арене остаётся только один тип элементов.</li>
+      </ul>
+    </div>
+
+    <div class="modal-section" style="margin-bottom: 0;">
+      <h3>Параметры</h3>
+      <ul>
+        <li>Начальное количество юнитов: <strong>по 33 каждой стихии</strong> (всего 99 на арене).</li>
+        <li>Стартовый баланс CASH: <strong>1000</strong>.</li>
+        <li>Выигрыш по ставке: <strong>+100 CASH</strong>.</li>
+        <li>Проигрыш по ставке: <strong>-50 CASH</strong>.</li>
+        <li>Управление: кнопки внизу экрана или клавиши <strong>1</strong> (FIRE), <strong>2</strong> (LEAF), <strong>3</strong> (WATER).</li>
+      </ul>
+    </div>
+  </div>
+</div>
 
 <button id="sound-toggle" title="Вкл/Выкл звук">🔊</button>
 
@@ -412,6 +635,30 @@
     LEAF: { main: '#2ed573', light: '#7bed9f', core: '#1e8449', glow: 'rgba(46, 213, 115, 0.7)' },
     WATER: { main: '#1e90ff', light: '#70a1ff', core: '#dff9fb', glow: 'rgba(30, 144, 255, 0.7)' }
   };
+
+  // --- CASH И МОДАЛЬНОЕ ОКНО ОПИСАНИЯ ---
+  let cash = 1000;
+  const cashValEl = document.getElementById('cash-val');
+  const cashDeltaEl = document.getElementById('cash-delta');
+
+  function updateCash(delta) {
+    cash += delta;
+    cashValEl.textContent = cash;
+    cashDeltaEl.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+    cashDeltaEl.className = `cash-delta ${delta > 0 ? 'win' : 'loss'}`;
+  }
+
+  const infoModal = document.getElementById('info-modal');
+  document.getElementById('open-desc').addEventListener('click', (e) => {
+    e.preventDefault();
+    infoModal.classList.add('open');
+  });
+  document.getElementById('close-desc').addEventListener('click', () => {
+    infoModal.classList.remove('open');
+  });
+  infoModal.addEventListener('click', (e) => {
+    if (e.target === infoModal) infoModal.classList.remove('open');
+  });
 
   // --- WEB AUDIO API (Звонкие струны и колокола без внешних файлов) ---
   let audioCtx = null;
@@ -679,6 +926,7 @@
     bannerText = '';
     bannerSub = '';
     bannerTimer = 0;
+    cashDeltaEl.textContent = '';
 
     document.querySelectorAll('.bet-btn').forEach(btn => {
       btn.classList.toggle('selected', btn.dataset.type === selectedType);
@@ -699,6 +947,7 @@
     if (e.key === '1') startNewRound('FIRE');
     if (e.key === '2') startNewRound('LEAF');
     if (e.key === '3') startNewRound('WATER');
+    if (e.key === 'Escape') infoModal.classList.remove('open');
   });
 
   function updateUI() {
@@ -942,11 +1191,13 @@
         bannerText = 'WIN!';
         bannerSub = `${winner} DOMINATES THE ARENA`;
         bannerColor = '#2ed573';
+        updateCash(100);
         playWinSound();
       } else {
         bannerText = 'FAIL!';
         bannerSub = `${winner} WINS (YOUR BET: ${userBet})`;
         bannerColor = '#ff4757';
+        updateCash(-50);
         playFailSound();
       }
       bannerTimer = 999999;
